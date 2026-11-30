@@ -1,114 +1,130 @@
 import { MetadataRoute } from "next";
-import { brands, categories, products } from "@/lib/data";
+import { getBrands, getCategories, getProducts } from "@/lib/localDb";
 import { blogPosts } from "@/lib/newsData";
+
+export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://jrashid.com.pk";
+  const now = new Date();
+
+  const brands = getBrands();
+  const categories = getCategories();
+  const products = getProducts();
 
   // Static Pages
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/brands`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/dealers`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/news`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.8,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tires-101`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.75,
     },
     {
       url: `${baseUrl}/tires-101/sizing-information`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.75,
     },
     {
       url: `${baseUrl}/tires-101/selecting-the-right-tire`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.75,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "yearly",
-      priority: 0.5,
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/terms-of-use`,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: "yearly",
-      priority: 0.5,
+      priority: 0.4,
     },
   ];
 
   // Dynamic Brand Pages: /brands/[slug]
-  const brandRoutes: MetadataRoute.Sitemap = brands.map((brand) => ({
+  const brandRoutes: MetadataRoute.Sitemap = brands.map((brand: any) => ({
     url: `${baseUrl}/brands/${brand.slug}`,
-    lastModified: new Date(),
+    lastModified: now,
     changeFrequency: "weekly",
-    priority: 0.85,
+    priority: 0.9,
   }));
 
   // Dynamic Category Pages: /brands/[slug]/[categorySlug]
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => {
-    const brand = brands.find((b) => b.id === cat.brand_id);
-    const brandSlug = brand ? brand.slug : "yokohama";
-    return {
-      url: `${baseUrl}/brands/${brandSlug}/${cat.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    };
-  });
+  const categoryRoutes: MetadataRoute.Sitemap = categories
+    .map((cat: any) => {
+      const brand = brands.find((b: any) => b.id === cat.brand_id);
+      if (!brand) return null;
+      return {
+        url: `${baseUrl}/brands/${brand.slug}/${cat.slug}`,
+        lastModified: now,
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      };
+    })
+    .filter(Boolean) as MetadataRoute.Sitemap;
 
   // Dynamic Product Pages: /brands/[slug]/[categorySlug]/[productSlug]
-  const productRoutes: MetadataRoute.Sitemap = products.map((product) => {
-    const brand = brands.find((b) => b.id === product.brand_id);
-    const category = categories.find((c) => c.id === product.category_id);
-    const brandSlug = brand ? brand.slug : "yokohama";
-    const categorySlug = category ? category.slug : "passenger";
-    return {
-      url: `${baseUrl}/brands/${brandSlug}/${categorySlug}/${product.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.75,
-    };
-  });
+  const productRoutes: MetadataRoute.Sitemap = products
+    .map((product: any) => {
+      const brand = brands.find((b: any) => b.id === product.brand_id);
+      const category = categories.find((c: any) => c.id === product.category_id);
+      if (!brand || !category) return null;
+      return {
+        url: `${baseUrl}/brands/${brand.slug}/${category.slug}/${product.slug}`,
+        lastModified: now,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      };
+    })
+    .filter(Boolean) as MetadataRoute.Sitemap;
 
   // Dynamic News/Blog Post Pages: /news/[slug]
   const newsRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
     url: `${baseUrl}/news/${post.slug}`,
-    lastModified: new Date(),
+    lastModified: now,
     changeFrequency: "monthly",
-    priority: 0.7,
+    priority: 0.75,
   }));
 
   return [

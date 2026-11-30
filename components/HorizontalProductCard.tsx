@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight, Settings2, ShieldCheck, Zap, Sun, Snowflake, FileText, MapPin } from "lucide-react";
+import { ChevronRight, FileText, MapPin } from "lucide-react";
 
 interface HorizontalProductCardProps {
   name: string;
@@ -84,17 +84,6 @@ export default function HorizontalProductCard({
                   PREMIUM QUALITY
                 </span>
               </div>
-            </div>
-
-            {/* Icons representing features (simulated based on ref image) */}
-            <div className="flex items-center gap-3 text-brand-black/70">
-               <Settings2 size={22} />
-               <Zap size={22} />
-               <ShieldCheck size={22} />
-               <Sun size={22} />
-               {description.toLowerCase().includes("winter") || description.toLowerCase().includes("all season") ? (
-                  <Snowflake size={22} />
-               ) : null}
             </div>
           </div>
 

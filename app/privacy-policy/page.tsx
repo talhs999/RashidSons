@@ -14,7 +14,26 @@ import {
 
 export const metadata: Metadata = {
   title: "Privacy Policy | J. Rashid & Sons",
-  description: "Privacy Policy and data collection practices for J. Rashid & Sons.",
+  description:
+    "Privacy Policy and customer data protection practices for J. Rashid & Sons (Pvt.) Ltd. Pakistan.",
+  alternates: {
+    canonical: "https://jrashid.com.pk/privacy-policy",
+  },
+  openGraph: {
+    title: "Privacy Policy | J. Rashid & Sons",
+    description:
+      "Privacy Policy and customer data protection practices for J. Rashid & Sons (Pvt.) Ltd.",
+    url: "https://jrashid.com.pk/privacy-policy",
+    siteName: "J. Rashid & Sons",
+    locale: "en_PK",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy | J. Rashid & Sons",
+    description:
+      "Privacy Policy and customer data protection practices for J. Rashid & Sons (Pvt.) Ltd.",
+  },
 };
 
 export default function PrivacyPolicyPage() {

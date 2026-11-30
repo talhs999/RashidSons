@@ -1,5 +1,9 @@
 import { Metadata } from "next";
-import { brands } from "@/lib/data";
+import {
+  getBrandBySlug,
+  getCategoriesByBrandId,
+  getProductsByBrandId,
+} from "@/lib/localDb";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,16 +16,19 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const brand = brands.find((b) => b.slug === slug);
+  const brand = getBrandBySlug(slug);
 
   if (!brand) {
     return {
-      title: "Brand | J. Rashid & Sons",
+      title: "Brand Not Found | J. Rashid & Sons",
+      robots: { index: false, follow: false },
     };
   }
 
   const title = `${brand.name} Tyres Pakistan | Official Importer & Warranty`;
   const description = `Official importer and distributor of authentic ${brand.name} tyres in Pakistan. Explore passenger, SUV 4x4, and commercial tyre ranges with nationwide wholesale dealers and warranty.`;
+  const ogImage = brand.banner_image || brand.tire_image || brand.logo_url || "/images/hero-bg.jpg";
+  const url = `https://jrashid.com.pk/brands/${brand.slug}`;
 
   return {
     title,
@@ -35,60 +42,105 @@ export async function generateMetadata({
       `genuine ${brand.name} tyres`,
     ],
     alternates: {
-      canonical: `https://jrashid.com.pk/brands/${brand.slug}`,
+      canonical: url,
     },
     openGraph: {
       title: `${brand.name} Tyres Pakistan | J. Rashid & Sons`,
       description,
-      url: `https://jrashid.com.pk/brands/${brand.slug}`,
-      images: [brand.banner_image || brand.logo_url],
+      url,
+      siteName: "J. Rashid & Sons",
+      locale: "en_PK",
+      type: "website",
+      images: [
+        {
+          url: ogImage,
+          alt: `${brand.name} Tyres Pakistan — J. Rashid & Sons`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${brand.name} Tyres Pakistan | J. Rashid & Sons`,
       description,
-      images: [brand.banner_image || brand.logo_url],
+      images: [ogImage],
     },
   };
 }
 
 export default async function BrandLayout({ children, params }: LayoutProps) {
   const { slug } = await params;
-  const brand = brands.find((b) => b.slug === slug);
+  const brand = getBrandBySlug(slug);
+  const categories = brand ? getCategoriesByBrandId(brand.id) : [];
+  const products = brand ? getProductsByBrandId(brand.id) : [];
 
-  const breadcrumbJsonLd = brand
+  const brandUrl = brand ? `https://jrashid.com.pk/brands/${brand.slug}` : "";
+
+  const jsonLd = brand
     ? {
         "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
+        "@graph": [
           {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://jrashid.com.pk",
+            "@type": "CollectionPage",
+            "@id": `${brandUrl}/#webpage`,
+            url: brandUrl,
+            name: `${brand.name} Tyres in Pakistan | J. Rashid & Sons`,
+            description: brand.description,
+            isPartOf: { "@id": "https://jrashid.com.pk/#website" },
+            about: {
+              "@type": "Brand",
+              name: brand.name,
+              url: brandUrl,
+            },
+            numberOfItems: products.length,
           },
           {
-            "@type": "ListItem",
-            position: 2,
-            name: "Brands",
-            item: "https://jrashid.com.pk/brands",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: "https://jrashid.com.pk",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Brands",
+                item: "https://jrashid.com.pk/brands",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: brand.name,
+                item: brandUrl,
+              },
+            ],
           },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: brand.name,
-            item: `https://jrashid.com.pk/brands/${brand.slug}`,
-          },
+          ...(categories.length > 0
+            ? [
+                {
+                  "@type": "ItemList",
+                  name: `${brand.name} Tyre Categories`,
+                  numberOfItems: categories.length,
+                  itemListElement: categories.map((cat: any, idx: number) => ({
+                    "@type": "ListItem",
+                    position: idx + 1,
+                    name: `${brand.name} ${cat.name}`,
+                    url: `${brandUrl}/${cat.slug}`,
+                  })),
+                },
+              ]
+            : []),
         ],
       }
     : null;
 
   return (
     <>
-      {breadcrumbJsonLd && (
+      {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
       {children}

@@ -19,6 +19,22 @@ export const metadata: Metadata = {
     description:
       "Learn how to choose the right tyre, decode size markings, and optimize fuel efficiency.",
     url: "https://jrashid.com.pk/tires-101",
+    siteName: "J. Rashid & Sons",
+    locale: "en_PK",
+    type: "website",
+    images: [
+      {
+        url: "/images/hero-bg.jpg",
+        alt: "Tires 101 Buying & Sizing Guide — J. Rashid & Sons",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tires 101 Guide | J. Rashid & Sons Pakistan",
+    description:
+      "Learn how to choose the right tyre, decode size markings, and optimize fuel efficiency.",
+    images: ["/images/hero-bg.jpg"],
   },
 };
 

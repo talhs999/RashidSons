@@ -21,6 +21,15 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://jrashid.com.pk",
   },
+  category: "automotive",
+  authors: [{ name: "J. Rashid & Sons (Pvt.) Ltd.", url: "https://jrashid.com.pk" }],
+  creator: "J. Rashid & Sons",
+  publisher: "J. Rashid & Sons (Pvt.) Ltd.",
+  formatDetection: {
+    telephone: true,
+    email: true,
+    address: true,
+  },
   robots: {
     index: true,
     follow: true,
@@ -29,6 +38,7 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   title: {

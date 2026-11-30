@@ -14,7 +14,26 @@ import {
 
 export const metadata: Metadata = {
   title: "Terms of Use | J. Rashid & Sons",
-  description: "Terms and conditions for using the J. Rashid & Sons website.",
+  description:
+    "Terms and conditions for using the J. Rashid & Sons official tyre importer website and dealer directory in Pakistan.",
+  alternates: {
+    canonical: "https://jrashid.com.pk/terms-of-use",
+  },
+  openGraph: {
+    title: "Terms of Use | J. Rashid & Sons",
+    description:
+      "Terms and conditions for using the J. Rashid & Sons website and dealer locator.",
+    url: "https://jrashid.com.pk/terms-of-use",
+    siteName: "J. Rashid & Sons",
+    locale: "en_PK",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms of Use | J. Rashid & Sons",
+    description:
+      "Terms and conditions for using the J. Rashid & Sons website and dealer locator.",
+  },
 };
 
 export default function TermsOfUsePage() {

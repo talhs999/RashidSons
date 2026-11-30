@@ -1,13 +1,7 @@
-import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Calendar, Clock, Tag, ArrowRight } from "lucide-react";
 import { blogPosts } from "@/lib/newsData";
-
-export const metadata: Metadata = {
-  title: "Latest News & Motorsports Insights | J. Rashid & Sons",
-  description: "Stay updated with tire safety tips, motorsport victories, ADVAN engineering, and industry updates from J. Rashid & Sons, official tire importer in Pakistan.",
-};
 
 export default function NewsIndexPage() {
   const featuredPost = blogPosts[0];

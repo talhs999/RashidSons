@@ -33,19 +33,43 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) {
     return {
       title: "Article Not Found | J. Rashid & Sons",
+      robots: { index: false, follow: false },
     };
   }
+
+  const url = `https://jrashid.com.pk/news/${slug}`;
 
   return {
     title: `${post.title} | J. Rashid & Sons News`,
     description: post.excerpt,
+    keywords: [
+      post.tag.toLowerCase(),
+      ...(post.relatedBrands || []).map((b) => `${b} tyres Pakistan`),
+      "tyre guide Pakistan",
+      "J Rashid & Sons news",
+    ],
     alternates: {
-      canonical: `https://jrashid.com.pk/news/${slug}`,
+      canonical: url,
     },
     openGraph: {
       title: post.title,
       description: post.excerpt,
-      url: `https://jrashid.com.pk/news/${slug}`,
+      url,
+      siteName: "J. Rashid & Sons",
+      locale: "en_PK",
+      type: "article",
+      authors: [post.author.name],
+      images: [
+        {
+          url: post.image,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
       images: [post.image],
     },
   };
@@ -60,9 +84,62 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const relatedArticles = blogPosts.filter((p) => p.slug !== slug);
+  const articleUrl = `https://jrashid.com.pk/news/${slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${articleUrl}/#article`,
+        headline: post.title,
+        description: post.excerpt,
+        image: post.image.startsWith("http")
+          ? post.image
+          : `https://jrashid.com.pk${post.image}`,
+        articleSection: post.tag,
+        author: {
+          "@type": "Person",
+          name: post.author.name,
+          jobTitle: post.author.role,
+        },
+        publisher: { "@id": "https://jrashid.com.pk/#organization" },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": articleUrl,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://jrashid.com.pk",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "News & Insights",
+            item: "https://jrashid.com.pk/news",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: articleUrl,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <article className="bg-white min-h-screen pt-24 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       
       {/* Top Header & Breadcrumbs */}
       <div className="bg-brand-black text-white pt-10 pb-16 px-4 relative overflow-hidden">
